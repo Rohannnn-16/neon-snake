@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>NEON SNAKE: HYBRID PROTOCOL</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
@@ -16,51 +16,37 @@
       overflow: hidden;
       user-select: none;
       color: #fff;
+      touch-action: none; /* Prevents mobile scrolling */
     }
     
-    /* --- LAYERING SYSTEM (Crucial for Clickability) --- */
-    /* Layer 1: The Game World */
-    #container3d, #canvas2d { 
-        position: absolute; 
-        inset: 0; 
-        z-index: 1; 
-    }
+    /* --- LAYERING SYSTEM --- */
+    #container3d, #canvas2d { position: absolute; inset: 0; z-index: 1; }
 
-    /* Layer 2: Visual Effects (Scanlines) */
     .crt-overlay {
-      pointer-events: none; /* Allows clicks to pass through */
+      pointer-events: none;
       position: absolute;
       inset: 0;
       background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), 
                   linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
       background-size: 100% 3px, 3px 100%;
-      z-index: 10; /* Low Z-Index */
+      z-index: 10;
       opacity: 0.2;
     }
 
-    /* Layer 3: HUD (Score) */
-    #hud { 
-        z-index: 20; 
-        pointer-events: none; /* Let clicks pass through HUD to game */
-    }
-
-    /* Layer 4: Interactive Menus (MUST BE HIGHEST) */
-    #menu, #pausemenu, #gameover {
-        z-index: 100; /* Highest priority */
-    }
+    #hud { z-index: 20; pointer-events: none; }
+    #menu, #pausemenu, #gameover { z-index: 100; }
 
     /* --- UI ELEMENTS --- */
-    .retro-shadow { 
-        text-shadow: 0 0 10px rgba(0, 255, 0, 0.7), 2px 2px 0px rgba(255, 0, 255, 0.3); 
-    }
+    .retro-shadow { text-shadow: 0 0 10px rgba(0, 255, 0, 0.7), 2px 2px 0px rgba(255, 0, 255, 0.3); }
     
     .menu-btn {
       transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
       background: rgba(0,0,0,0.8);
       backdrop-filter: blur(4px);
       cursor: pointer;
-      position: relative; /* Ensures z-index applies */
-      pointer-events: auto; /* Force clickable */
+      position: relative;
+      pointer-events: auto;
+      -webkit-tap-highlight-color: transparent; /* Remove mobile tap gray box */
     }
     .menu-btn:hover {
       transform: scale(1.05);
@@ -76,7 +62,6 @@
 <body>
 
   <div class="crt-overlay"></div>
-  
   <div id="container3d"></div>
   <canvas id="canvas2d"></canvas>
 
@@ -98,39 +83,39 @@
   </div>
 
   <div id="menu" class="absolute inset-0 bg-black/95 flex flex-col items-center justify-center p-6 text-center">
-    <h1 class="text-6xl font-bold mb-2 tracking-tighter uppercase retro-shadow italic">Hybrid Snake</h1>
+    <h1 class="text-4xl sm:text-6xl font-bold mb-2 tracking-tighter uppercase retro-shadow italic">Hybrid Snake</h1>
     <p class="text-cyan-400 text-xs tracking-[0.6em] mb-12 uppercase pulse">Neural Evolution Protocol</p>
     
-    <div class="flex flex-col sm:flex-row gap-6">
-      <button type="button" onclick="startGame('2D')" class="menu-btn px-10 py-4 border-2 border-emerald-500 text-emerald-500 uppercase text-xs font-bold tracking-widest">
+    <div class="flex flex-col gap-6 w-full max-w-md px-6">
+      <button type="button" onclick="startGame('2D')" class="menu-btn w-full py-5 border-2 border-emerald-500 text-emerald-500 uppercase text-xs font-bold tracking-widest">
         CLASSIC_GRID
       </button>
-      <button type="button" onclick="startGame('3D')" class="menu-btn px-10 py-4 border-2 border-fuchsia-500 text-fuchsia-500 uppercase text-xs font-bold tracking-widest">
+      <button type="button" onclick="startGame('3D')" class="menu-btn w-full py-5 border-2 border-fuchsia-500 text-fuchsia-500 uppercase text-xs font-bold tracking-widest">
         NEON_REALM
       </button>
     </div>
 
     <div class="mt-16 text-gray-500 text-[9px] tracking-widest leading-loose max-w-sm uppercase pointer-events-none">
-      Steer: <span class="text-white font-bold">[WASD]</span> or <span class="text-white font-bold">[ARROWS]</span><br/>
-      Analog: <span class="text-white font-bold">[MOUSE_X]</span> Displacement<br/>
+      Desktop: <span class="text-white font-bold">[WASD]</span> or <span class="text-white font-bold">[MOUSE]</span><br/>
+      Mobile: <span class="text-white font-bold">[DRAG LEFT/RIGHT]</span><br/>
       Pause: <span class="text-white font-bold">[ESC]</span>
     </div>
   </div>
 
   <div id="pausemenu" class="absolute inset-0 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center hidden">
     <h2 class="text-5xl font-bold text-white mb-8 tracking-widest uppercase retro-shadow">System Paused</h2>
-    <div class="flex flex-col gap-4">
-      <button type="button" onclick="togglePause()" class="menu-btn px-12 py-4 border border-white/50 text-white hover:bg-white/10 uppercase tracking-widest text-xs font-bold">
+    <div class="flex flex-col gap-4 w-full max-w-xs px-6">
+      <button type="button" onclick="togglePause()" class="menu-btn w-full py-4 border border-white/50 text-white hover:bg-white/10 uppercase tracking-widest text-xs font-bold">
         Resume
       </button>
-      <button type="button" onclick="showMenu()" class="menu-btn px-12 py-4 border border-red-500/50 text-red-500 hover:bg-red-500/10 uppercase tracking-widest text-xs font-bold">
+      <button type="button" onclick="showMenu()" class="menu-btn w-full py-4 border border-red-500/50 text-red-500 hover:bg-red-500/10 uppercase tracking-widest text-xs font-bold">
         JACK_OUT
       </button>
     </div>
   </div>
 
   <div id="gameover" class="absolute inset-0 bg-red-950/90 backdrop-blur-xl flex flex-col items-center justify-center p-6 text-center hidden">
-    <h2 class="text-7xl font-bold text-red-500 mb-2 tracking-tighter uppercase drop-shadow-[0_0_20px_rgba(255,0,0,0.8)]">SIGNAL_LOST</h2>
+    <h2 class="text-5xl sm:text-7xl font-bold text-red-500 mb-2 tracking-tighter uppercase drop-shadow-[0_0_20px_rgba(255,0,0,0.8)]">SIGNAL_LOST</h2>
     <p id="final-score" class="text-white/80 mb-12 tracking-widest uppercase text-sm">Packets Harvested: 0</p>
     <button type="button" onclick="showMenu()" class="menu-btn px-16 py-5 bg-white text-black font-bold uppercase tracking-widest text-xs hover:scale-110 active:scale-95 transition-transform shadow-[0_0_40px_rgba(255,255,255,0.3)]">
       Reboot_Matrix
@@ -139,24 +124,15 @@
 
   <script>
     /* ================= GAME ENGINE ================= */
-    
-    // --- Constants ---
     const ARENA_RADIUS = 30;
-    const INITIAL_SPEED = 0.08; // Base speed
+    const INITIAL_SPEED = 0.08; 
     const TURN_SPEED = 0.055;
     const START_SEGMENTS = 4;
     const HISTORY_SPACING = 8;
-    const COLORS = {
-      SNAKE: '#00ff00',
-      FOOD: '#ff00ff',
-      BG: '#020202',
-      ACCENT: '#00ffff',
-      BORDER: '#331133'
-    };
+    const COLORS = { SNAKE: '#00ff00', FOOD: '#ff00ff', BG: '#020202', BORDER: '#331133' };
 
-    // --- Global State ---
     let state = {
-      status: 'MENU', // MENU, PLAYING, PAUSED, GAMEOVER
+      status: 'MENU',
       mode: '3D',
       score: 0,
       highScore: Number(localStorage.getItem('hybrid-snake-hi')) || 0,
@@ -170,7 +146,6 @@
       keys: {}
     };
 
-    // --- DOM Elements ---
     const canvas2d = document.getElementById('canvas2d');
     const ctx2d = canvas2d.getContext('2d');
     const container3d = document.getElementById('container3d');
@@ -179,64 +154,38 @@
     const gameover = document.getElementById('gameover');
     const pausemenu = document.getElementById('pausemenu');
 
-    // --- Three.js Variables ---
     let scene, camera, renderer, foodMesh, bodyMeshes = [], bodyGeo, headGeo, bodyMat, headLight;
-    let animationId = null; // To track the requestAnimationFrame
-
-    // --- Initialization Functions ---
+    let animationId = null;
 
     function init3D() {
-      // Clean up previous scene if exists
-      if (renderer) {
-          container3d.innerHTML = '';
-      }
-
+      if (renderer) container3d.innerHTML = '';
       scene = new THREE.Scene();
       scene.background = new THREE.Color(0x020202);
-      
-      // Camera Setup
       camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-      
-      // Renderer Setup
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
       renderer.setSize(window.innerWidth, window.innerHeight);
       container3d.appendChild(renderer.domElement);
 
-      // Arena Floor
-      const floor = new THREE.Mesh(
-        new THREE.CircleGeometry(ARENA_RADIUS, 64),
-        new THREE.MeshPhongMaterial({ color: 0x080808, emissive: 0x050005, side: THREE.DoubleSide })
-      );
+      const floor = new THREE.Mesh(new THREE.CircleGeometry(ARENA_RADIUS, 64), new THREE.MeshPhongMaterial({ color: 0x080808, emissive: 0x050005, side: THREE.DoubleSide }));
       floor.rotation.x = -Math.PI / 2;
       scene.add(floor);
 
-      // Grid
       const grid = new THREE.GridHelper(ARENA_RADIUS * 2, 50, 0x00ff00, 0x111111);
       grid.position.y = 0.01;
       scene.add(grid);
 
-      // Border
-      const border = new THREE.Mesh(
-        new THREE.TorusGeometry(ARENA_RADIUS, 0.3, 16, 100),
-        new THREE.MeshBasicMaterial({ color: 0xff00ff })
-      );
+      const border = new THREE.Mesh(new THREE.TorusGeometry(ARENA_RADIUS, 0.3, 16, 100), new THREE.MeshBasicMaterial({ color: 0xff00ff }));
       border.rotation.x = Math.PI / 2;
       scene.add(border);
 
-      // Food
-      foodMesh = new THREE.Mesh(
-        new THREE.IcosahedronGeometry(0.5, 0),
-        new THREE.MeshStandardMaterial({ color: 0xff00ff, emissive: 0xff00ff, emissiveIntensity: 1 })
-      );
+      foodMesh = new THREE.Mesh(new THREE.IcosahedronGeometry(0.5, 0), new THREE.MeshStandardMaterial({ color: 0xff00ff, emissive: 0xff00ff, emissiveIntensity: 1 }));
       scene.add(foodMesh);
 
-      // Geometries for Snake
       bodyGeo = new THREE.SphereGeometry(0.4, 16, 16);
       headGeo = new THREE.SphereGeometry(0.55, 16, 16);
       bodyMat = new THREE.MeshStandardMaterial({ color: 0x00ff00, emissive: 0x00ff00, emissiveIntensity: 0.3 });
-      bodyMeshes = []; // Reset array
+      bodyMeshes = [];
 
-      // Lights
       const ambient = new THREE.AmbientLight(0xffffff, 0.2);
       headLight = new THREE.PointLight(0x00ff00, 1.5, 40);
       const dirLight = new THREE.DirectionalLight(0xff00ff, 0.4);
@@ -245,15 +194,11 @@
     }
 
     function spawnFood() {
-      // Random position within circle
       const angle = Math.random() * Math.PI * 2;
       const dist = 5 + Math.random() * (ARENA_RADIUS * 0.75);
       state.food = { x: Math.cos(angle) * dist, y: Math.sin(angle) * dist };
     }
 
-    // --- Core Game Functions ---
-
-    // Exposed globally so HTML buttons can find it
     window.startGame = function(mode) {
       state.mode = mode;
       state.status = 'PLAYING';
@@ -261,17 +206,11 @@
       state.tailLength = START_SEGMENTS;
       state.speed = INITIAL_SPEED;
       state.head = { x: 0, y: 0, angle: 0 };
-      state.history = []; // Reset history
-      
-      // Prefill history so snake doesn't start invisible
-      for(let i=0; i<START_SEGMENTS*HISTORY_SPACING + 20; i++) {
-          state.history.push({ x:0, y:0, angle:0 });
-      }
+      state.history = [];
+      for(let i=0; i<START_SEGMENTS*HISTORY_SPACING + 20; i++) state.history.push({ x:0, y:0, angle:0 });
 
       spawnFood();
       updateHUD();
-      
-      // UI Management
       menu.classList.add('hidden');
       gameover.classList.add('hidden');
       pausemenu.classList.add('hidden');
@@ -316,83 +255,79 @@
       }
     }
 
-    // --- Input Handling ---
+    /* --- INPUT HANDLING (UPDATED FOR MOBILE) --- */
     window.addEventListener('keydown', (e) => {
       state.keys[e.key.toLowerCase()] = true;
-      if (e.key === 'Escape') {
-          if (state.status === 'PLAYING' || state.status === 'PAUSED') {
-              togglePause();
-          }
-      }
+      if (e.key === 'Escape') if (state.status === 'PLAYING' || state.status === 'PAUSED') togglePause();
     });
-    
     window.addEventListener('keyup', (e) => state.keys[e.key.toLowerCase()] = false);
     
+    // Mouse Input
     window.addEventListener('mousemove', (e) => {
-      // Convert 0-1 range to -1 to 1 range
       state.mouseSteer = (e.clientX / window.innerWidth - 0.5) * 2;
     });
 
-    // --- Game Loop Update ---
+    // Touch Input (New)
+    function handleTouch(e) {
+      // Only process steering if playing to allow button clicks in menu
+      if (state.status === 'PLAYING') {
+        // e.preventDefault() prevents scrolling while playing
+        e.preventDefault(); 
+        const touchX = e.touches[0].clientX;
+        // Map 0-width to -1 to 1 range
+        state.mouseSteer = (touchX / window.innerWidth - 0.5) * 2;
+      }
+    }
+
+    window.addEventListener('touchstart', handleTouch, { passive: false });
+    window.addEventListener('touchmove', handleTouch, { passive: false });
+    window.addEventListener('touchend', () => {
+      // Reset steering when finger lifts
+      state.mouseSteer = 0;
+    });
+
+    /* --- MAIN LOOP --- */
     function update() {
       if (state.status !== 'PLAYING') return;
 
-      // 1. Calculate Steering
       let steer = 0;
-      // Keyboard override
       if (state.keys['a'] || state.keys['arrowleft']) steer = -1;
       else if (state.keys['d'] || state.keys['arrowright']) steer = 1;
       else {
-        // Mouse deadzone logic
-        const dz = 0.2; // 20% deadzone in center
+        const dz = 0.1; 
         if (Math.abs(state.mouseSteer) > dz) {
           const side = state.mouseSteer > 0 ? 1 : -1;
-          // Smooth ramp up
           steer = side * (Math.abs(state.mouseSteer) - dz) / (1 - dz);
         }
       }
       state.head.angle += steer * TURN_SPEED;
 
-      // 2. Move Head
       state.head.x += Math.cos(state.head.angle) * state.speed;
       state.head.y += Math.sin(state.head.angle) * state.speed;
 
-      // 3. Update History (The Trail)
       state.history.unshift({ ...state.head });
       const maxHistory = state.tailLength * HISTORY_SPACING + 20;
-      if (state.history.length > maxHistory) {
-          state.history.length = maxHistory; // Trim array efficiently
-      }
+      if (state.history.length > maxHistory) state.history.length = maxHistory;
 
-      // 4. Wall Collision
       const dist = Math.sqrt(state.head.x**2 + state.head.y**2);
       if (dist > ARENA_RADIUS) handleGameOver();
 
-      // 5. Self Collision
-      // We skip the first few segments (neck) to prevent instant death
       if (state.tailLength > 5) {
         const startCheck = HISTORY_SPACING * 3; 
         const endCheck = state.tailLength * HISTORY_SPACING;
-        // Check every 4th point to save performance
         for (let i = startCheck; i < Math.min(state.history.length, endCheck); i += 4) {
           const p = state.history[i];
           const dx = state.head.x - p.x;
           const dy = state.head.y - p.y;
-          // Distance squared < radius squared (0.5 * 0.5 = 0.25)
-          if (dx*dx + dy*dy < 0.25) { 
-              handleGameOver(); 
-              break; 
-          }
+          if (dx*dx + dy*dy < 0.25) { handleGameOver(); break; }
         }
       }
 
-      // 6. Food Collision
       const fx = state.head.x - state.food.x;
       const fy = state.head.y - state.food.y;
-      if (fx*fx + fy*fy < 1.5) { // Hitbox size
+      if (fx*fx + fy*fy < 1.5) {
         state.score += 10;
         state.tailLength++;
-        // Cap max speed
         state.speed = Math.min(0.25, state.speed + 0.002);
         spawnFood();
         updateHUD();
@@ -402,69 +337,53 @@
     function updateHUD() {
       document.getElementById('score-val').innerText = state.score.toString().padStart(5, '0');
       document.getElementById('high-score-val').innerText = state.highScore;
-      // Visual bar for speed
       const percent = ((state.speed - INITIAL_SPEED) / (0.25 - INITIAL_SPEED)) * 100;
       document.getElementById('speed-bar').style.width = `${Math.min(100, Math.max(0, percent))}%`;
     }
 
-    // --- Rendering ---
     function draw() {
       const time = Date.now();
 
       if (state.mode === '2D') {
-        // --- 2D RENDERER ---
         if (canvas2d.width !== window.innerWidth) {
           canvas2d.width = window.innerWidth;
           canvas2d.height = window.innerHeight;
         }
         const w = canvas2d.width, h = canvas2d.height;
-        
-        // Clear Screen
         ctx2d.fillStyle = COLORS.BG;
         ctx2d.fillRect(0, 0, w, h);
 
         const scale = Math.min(w, h) / (ARENA_RADIUS * 2.5);
         const ox = w/2, oy = h/2;
 
-        // Draw Arena Boundary
         ctx2d.strokeStyle = COLORS.BORDER;
         ctx2d.lineWidth = 4;
         ctx2d.beginPath();
         ctx2d.arc(ox, oy, ARENA_RADIUS * scale, 0, Math.PI * 2);
         ctx2d.stroke();
 
-        // Draw Food
         ctx2d.fillStyle = COLORS.FOOD;
-        ctx2d.shadowBlur = 20; 
-        ctx2d.shadowColor = COLORS.FOOD;
+        ctx2d.shadowBlur = 20; ctx2d.shadowColor = COLORS.FOOD;
         ctx2d.beginPath();
         ctx2d.arc(ox + state.food.x * scale, oy + state.food.y * scale, 8, 0, Math.PI * 2);
         ctx2d.fill();
         ctx2d.shadowBlur = 0;
 
-        // Draw Snake
         ctx2d.fillStyle = COLORS.SNAKE;
         for (let i = 0; i < state.tailLength; i++) {
           const idx = i * HISTORY_SPACING;
           if (idx >= state.history.length) break;
           const p = state.history[idx];
-          
           ctx2d.beginPath();
-          // Head is larger
           ctx2d.arc(ox + p.x * scale, oy + p.y * scale, i === 0 ? 10 : 7, 0, Math.PI * 2);
           ctx2d.fill();
         }
 
       } else if (state.mode === '3D' && renderer) {
-        // --- 3D RENDERER ---
-        
-        // Animate Food
         foodMesh.position.set(state.food.x, 0.5 + Math.sin(time / 200) * 0.3, state.food.y);
         foodMesh.rotation.y += 0.05;
         foodMesh.rotation.z += 0.02;
 
-        // Sync Meshes with Physics History
-        // If logic grew snake, add mesh
         while (bodyMeshes.length < state.tailLength) {
           const mesh = new THREE.Mesh(bodyMeshes.length === 0 ? headGeo : bodyGeo, bodyMat);
           scene.add(mesh);
@@ -475,32 +394,21 @@
           const idx = i * HISTORY_SPACING;
           if (idx < state.history.length) {
             const p = state.history[idx];
-            // Slither effect
             const slither = Math.sin(time/150 + i*0.5) * 0.2;
-            
-            // Calculate perpendicular offset for slither
             const perpX = Math.cos(p.angle + Math.PI/2) * slither;
             const perpZ = Math.sin(p.angle + Math.PI/2) * slither;
-
             mesh.position.set(p.x + perpX, 0.5, p.y + perpZ);
             mesh.visible = true;
 
-            // Camera Follow Logic (Attached to Head)
             if (i === 0) {
               headLight.position.set(p.x, 2, p.y);
-              
-              // Target Camera Position (Behind snake)
-              const camDist = 12 + (state.tailLength * 0.05); // Zoom out slightly as we grow
+              const camDist = 12 + (state.tailLength * 0.05); 
               const targetX = p.x - Math.cos(p.angle) * camDist;
               const targetZ = p.y - Math.sin(p.angle) * camDist;
               const targetY = 8 + (state.tailLength * 0.1);
-
-              // Smooth Lerp
               camera.position.x += (targetX - camera.position.x) * 0.1;
               camera.position.z += (targetZ - camera.position.z) * 0.1;
               camera.position.y += (targetY - camera.position.y) * 0.1;
-              
-              // Look slightly ahead of snake
               const lookX = p.x + Math.cos(p.angle) * 5;
               const lookZ = p.y + Math.sin(p.angle) * 5;
               camera.lookAt(lookX, 0, lookZ);
@@ -509,22 +417,17 @@
             mesh.visible = false;
           }
         });
-        
         renderer.render(scene, camera);
       }
     }
 
-    // --- Game Loop Boilerplate ---
     function loop() {
       update();
       draw();
       animationId = requestAnimationFrame(loop);
     }
 
-    // Start Loop
     loop();
-
-    // Resize Handler
     window.addEventListener('resize', () => {
       if (renderer) {
         camera.aspect = window.innerWidth / window.innerHeight;
@@ -532,7 +435,6 @@
         renderer.setSize(window.innerWidth, window.innerHeight);
       }
     });
-
   </script>
 </body>
 </html>
